@@ -16,6 +16,7 @@ Made with love by Anirban.
 | [agent.md](agent.md) | Tools, permission tiers, diff review, session revert |
 | [roadmap.md](roadmap.md) | Build order and the first vertical slice |
 | [timeline.md](timeline.md) | How long this takes, and what could blow the estimate |
+| [token-budget.md](token-budget.md) | Token and cost estimate, and how to cut it 3–5× |
 
 ## The honest constraint
 
