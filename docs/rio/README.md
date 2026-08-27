@@ -8,11 +8,14 @@ Made with love by Anirban.
 
 | Doc | Locks down |
 |---|---|
-| [brand.md](brand.md) | Name, mark, palette, type, voice, watermark placement |
+| [prototype.html](prototype.html) | **Runnable UI.** Five switchable palettes, live agent turn |
+| [brand.md](brand.md) | Name, mark, palette candidates, type, voice, attribution |
 | [screens.md](screens.md) | Every screen, what's on it, how you get there |
 | [motion.md](motion.md) | Animation tokens, every transition, reduced-motion rules |
+| [observability.md](observability.md) | Model selector, thinking blocks, token usage, credits |
 | [agent.md](agent.md) | Tools, permission tiers, diff review, session revert |
 | [roadmap.md](roadmap.md) | Build order and the first vertical slice |
+| [timeline.md](timeline.md) | How long this takes, and what could blow the estimate |
 
 ## The honest constraint
 
