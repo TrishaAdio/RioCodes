@@ -1,0 +1,191 @@
+/*---------------------------------------------------------------------------------------------
+ *  RioCodes design tokens.
+ *  Single source of truth for every Rio surface. See docs/rio/brand.md and docs/rio/motion.md.
+ *--------------------------------------------------------------------------------------------*/
+
+:root {
+	/* ---- Surfaces ---- */
+	--rio-bg: #0B1015;
+	--rio-surface: #111A21;
+	--rio-surface-raised: #17232C;
+	--rio-surface-overlay: #1D2C37;
+	--rio-border: #22323E;
+	--rio-border-strong: #2E4250;
+
+	/* ---- Text ---- */
+	--rio-text: #E8EFF4;
+	--rio-text-muted: #8FA3B0;
+	--rio-text-faint: #5E7382;
+
+	/* ---- Accent ---- */
+	--rio-accent: #2ED3BE;
+	--rio-accent-2: #4C9AF5;
+	--rio-accent-soft: rgba(46, 211, 190, 0.12);
+	--rio-flow: linear-gradient(100deg, #2ED3BE, #4C9AF5);
+
+	/* ---- Semantic ---- */
+	--rio-approve: #F0A62E;
+	--rio-approve-soft: rgba(240, 166, 46, 0.12);
+	--rio-added: #3FB950;
+	--rio-removed: #E5534B;
+	--rio-danger: #F85149;
+
+	/* ---- Type ---- */
+	--rio-font-ui: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+	--rio-font-code: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+
+	--rio-size-display: 34px;
+	--rio-size-title: 15px;
+	--rio-size-body: 13px;
+	--rio-size-label: 11px;
+	--rio-size-code: 12.5px;
+
+	--rio-line-display: 40px;
+	--rio-line-title: 20px;
+	--rio-line-body: 20px;
+	--rio-line-label: 16px;
+
+	/* ---- Shape ---- */
+	--rio-radius-sm: 6px;
+	--rio-radius-md: 10px;
+	--rio-radius-lg: 14px;
+	--rio-shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.4);
+	--rio-hairline-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+	/* ---- Spacing ---- */
+	--rio-space-1: 4px;
+	--rio-space-2: 8px;
+	--rio-space-3: 12px;
+	--rio-space-4: 16px;
+	--rio-space-5: 24px;
+	--rio-space-6: 32px;
+
+	/* ---- Layout ---- */
+	--rio-rail-width: 48px;
+	--rio-panel-width: 260px;
+	--rio-dock-width: 380px;
+	--rio-titlebar-height: 38px;
+	--rio-statusbar-height: 26px;
+
+	/* ---- Motion ---- */
+	--rio-dur-instant: 90ms;
+	--rio-dur-fast: 140ms;
+	--rio-dur-base: 220ms;
+	--rio-dur-slow: 320ms;
+	--rio-dur-entry: 560ms;
+
+	--rio-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--rio-ease-in: cubic-bezier(0.4, 0, 1, 1);
+	--rio-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Reduced motion is a mode, not a stub: transforms drop, state still reads. */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--rio-dur-fast: 90ms;
+		--rio-dur-base: 90ms;
+		--rio-dur-slow: 90ms;
+		--rio-dur-entry: 0ms;
+		--rio-ease: linear;
+		--rio-ease-in: linear;
+		--rio-spring: linear;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 90ms !important;
+		animation-iteration-count: 1 !important;
+		transition-property: opacity, color, background-color, border-color !important;
+	}
+}
+
+/* Forced by rio.reduceMotion, mirrors the media query above. */
+.rio-reduce-motion *,
+.rio-reduce-motion *::before,
+.rio-reduce-motion *::after {
+	animation-duration: 90ms !important;
+	animation-iteration-count: 1 !important;
+	transition-property: opacity, color, background-color, border-color !important;
+}
+
+/*---------------------------------------------------------------------------------------------
+ *  Primitives
+ *--------------------------------------------------------------------------------------------*/
+
+.rio-focusable:focus-visible {
+	outline: 2px solid var(--rio-accent);
+	outline-offset: 2px;
+	animation: rio-focus-in var(--rio-dur-instant) var(--rio-ease);
+}
+
+@keyframes rio-focus-in {
+	from { outline-offset: 4px; opacity: 0.4; }
+	to { outline-offset: 2px; opacity: 1; }
+}
+
+/* Motion #13 — tool card entry */
+@keyframes rio-rise {
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: none; }
+}
+
+/* Motion #18 — approval card entry, the one place overshoot is allowed */
+@keyframes rio-rise-spring {
+	from { opacity: 0; transform: translateY(12px); }
+	to { opacity: 1; transform: none; }
+}
+
+/* Motion #14 — indeterminate work on a card's top edge */
+@keyframes rio-flow-sweep {
+	from { transform: translateX(-100%); }
+	to { transform: translateX(100%); }
+}
+
+/* Motion #11 — thinking dots */
+@keyframes rio-pulse {
+	0%, 100% { opacity: 0.3; }
+	50% { opacity: 1; }
+}
+
+/* Motion #21 — applied edit flash in the editor gutter range */
+@keyframes rio-flash {
+	from { background: var(--rio-accent-soft); }
+	to { background: transparent; }
+}
+
+.rio-card {
+	background: var(--rio-surface-raised);
+	border: 1px solid var(--rio-border);
+	border-radius: var(--rio-radius-md);
+	box-shadow: var(--rio-hairline-top);
+	animation: rio-rise var(--rio-dur-base) var(--rio-ease);
+}
+
+.rio-card--running::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 2px;
+	background: var(--rio-flow);
+	animation: rio-flow-sweep 1.2s linear infinite;
+}
+
+.rio-card--failed {
+	border-left: 2px solid var(--rio-danger);
+}
+
+.rio-card--approval {
+	border-left: 2px solid var(--rio-approve);
+	background: var(--rio-approve-soft);
+	animation: rio-rise-spring var(--rio-dur-base) var(--rio-spring);
+}
+
+.rio-caret {
+	display: inline-block;
+	width: 2px;
+	height: 1em;
+	background: var(--rio-accent);
+	vertical-align: text-bottom;
+	animation: rio-pulse 1.1s ease-in-out infinite;
+}
