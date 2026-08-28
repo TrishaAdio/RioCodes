@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="river">
+<head>
+<meta charset="utf-8">
+<title>RioCodes — UI Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* ══════════ PALETTES — switch live with the picker, bottom right ══════════ */
+
+/* A · RIVER — cool teal→azure on slate */
+[data-theme="river"]{
+--bg:#0B1015;--surface:#111A21;--raised:#17232C;--overlay:#1D2C37;
+--border:#22323E;--border-strong:#2E4250;
+--text:#E8EFF4;--muted:#8FA3B0;--faint:#5E7382;
+--accent:#2ED3BE;--accent2:#4C9AF5;--on-accent:#04211D;
+--approve:#F0A62E;--added:#3FB950;--removed:#E5534B;--danger:#F85149;
+--kw:#C99BF5;--fn:#6FC3FF;--str:#9ED89A;--cmt:#4E6472;--num:#F0BE7A;
+}
+/* B · EMBER — warm charcoal, amber→gold, cool blue for approvals */
+[data-theme="ember"]{
+--bg:#0E0C0B;--surface:#171412;--raised:#1F1B18;--overlay:#2A2420;
+--border:#332C27;--border-strong:#463C34;
+--text:#F2EDE8;--muted:#A79C93;--faint:#766B62;
+--accent:#FF8B4C;--accent2:#FFC24B;--on-accent:#2A1204;
+--approve:#6EA8FF;--added:#6FCF6A;--removed:#FF6B5E;--danger:#FF5A4A;
+--kw:#FFA0C0;--fn:#FFC24B;--str:#B8D98A;--cmt:#6B5F56;--num:#FF9E64;
+}
+/* C · GRAPHITE — near-black neutral, electric lime */
+[data-theme="graphite"]{
+--bg:#08090A;--surface:#101214;--raised:#171A1D;--overlay:#1F2327;
+--border:#262B30;--border-strong:#353C43;
+--text:#ECEFF2;--muted:#9BA4AC;--faint:#6B747C;
+--accent:#C6F24E;--accent2:#7DE0A0;--on-accent:#11190A;
+--approve:#FFB020;--added:#7DE0A0;--removed:#FF6B6B;--danger:#FF5252;
+--kw:#D8A7FF;--fn:#8FD4FF;--str:#C6F24E;--cmt:#4A5158;--num:#FFD479;
+}
+/* D · INDIGO — deep navy, periwinkle→violet */
+[data-theme="indigo"]{
+--bg:#0A0D18;--surface:#121727;--raised:#1A2136;--overlay:#232C45;
+--border:#2C3654;--border-strong:#3D4A6E;
+--text:#E9ECF7;--muted:#98A0BD;--faint:#6A7290;
+--accent:#8A9BFF;--accent2:#C08AFF;--on-accent:#0B0F26;
+--approve:#F5B342;--added:#5CD98A;--removed:#FF6E7A;--danger:#FF5C6C;
+--kw:#C08AFF;--fn:#8AB6FF;--str:#8FE3B0;--cmt:#525B7A;--num:#FFC978;
+}
+/* E · GOLD — neutral dark, restrained gold, editorial */
+[data-theme="gold"]{
+--bg:#0F0F10;--surface:#17171A;--raised:#1E1E22;--overlay:#27272C;
+--border:#303036;--border-strong:#414149;
+--text:#EFEFF1;--muted:#A0A0A8;--faint:#6E6E77;
+--accent:#E3B341;--accent2:#D98F4A;--on-accent:#241A05;
+--approve:#6BA6FF;--added:#5FBF6A;--removed:#E06055;--danger:#E85445;
+--kw:#D7A0E8;--fn:#8FBCE8;--str:#A8CC8A;--cmt:#5A5A63;--num:#E3B341;
+}
+
+:root{
+--flow:linear-gradient(100deg,var(--accent),var(--accent2));
+--accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+--approve-soft:color-mix(in srgb,var(--approve) 12%,transparent);
+--font:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
+--mono:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+--r-sm:6px;--r-md:10px;--r-lg:14px;
+--d-instant:90ms;--d-fast:140ms;--d-base:220ms;--d-slow:320ms;--d-entry:560ms;
+--ease:cubic-bezier(.2,.8,.2,1);--ease-in:cubic-bezier(.4,0,1,1);--spring:cubic-bezier(.34,1.4,.64,1);
+}
+@supports not (color:color-mix(in srgb,red 1%,transparent)){
+:root{--accent-soft:rgba(127,127,127,.14);--approve-soft:rgba(200,150,40,.14)}
+}
+@media(prefers-reduced-motion:reduce){
+:root{--d-fast:90ms;--d-base:90ms;--d-slow:90ms;--d-entry:0ms;--ease:linear;--spring:linear}
+*,*::before,*::after{animation-duration:90ms!important;animation-iteration-count:1!important;
+transition-property:opacity,color,background-color,border-color!important}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:400 13px/20px var(--font);overflow:hidden;
+-webkit-font-smoothing:antialiased;transition:background var(--d-slow) var(--ease),color var(--d-slow) var(--ease)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:12px}
+/* logo gradient follows the active palette (CSS, not presentation attrs) */
+linearGradient stop:first-child{stop-color:var(--accent)}
+linearGradient stop:last-child{stop-color:var(--accent2)}
+
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rise8{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise12{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes wipe{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes railIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes flash{from{background:var(--accent-soft)}to{background:transparent}}
+
+.stage{position:fixed;inset:0}
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity var(--d-slow) var(--ease)}
+.scene.on{opacity:1;pointer-events:auto}
+
+/* ── splash ── */
+#splash{display:grid;place-items:center;background:var(--bg)}
+.splashInner{text-align:center}
+.splashInner svg{width:104px;height:83px}
+.splashInner svg path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw var(--d-entry) var(--ease) forwards}
+.splashInner svg path:nth-child(2){animation-delay:60ms}
+.splashInner svg path:nth-child(3){animation-delay:120ms}
+.wordmark{font-size:26px;letter-spacing:-.01em;margin-top:18px;opacity:0;
+animation:rise var(--d-fast) var(--ease) forwards;animation-delay:.56s}
+.wordmark b{font-weight:600}.wordmark span{font-weight:400;color:var(--muted)}
+.attrib{font-size:11px;line-height:16px;color:var(--faint);margin-top:10px;opacity:0;
+animation:fade var(--d-fast) var(--ease) forwards;animation-delay:.7s}
+.splashBar{position:absolute;bottom:0;left:0;height:2px;width:0;background:var(--flow);animation:load 1.25s var(--ease) forwards}
+@keyframes load{to{width:100%}}
+
+/* ── home ── */
+#home{display:grid;place-items:center;padding:40px;overflow:auto}
+.home{width:100%;max-width:660px}
+.hero{text-align:center;margin-bottom:34px}
+.hero svg{width:44px;height:35px;animation:pop var(--d-slow) var(--ease)}
+.hero h1{font-size:34px;line-height:40px;font-weight:600;letter-spacing:-.02em;margin-top:14px}
+.hero h1 span{color:var(--muted);font-weight:400}
+.hero p{color:var(--muted);margin-top:6px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
+.act{background:var(--raised);border:1px solid var(--border);border-radius:var(--r-md);
+padding:16px 14px;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+transition:border-color var(--d-instant) var(--ease),background var(--d-instant) var(--ease);
+opacity:0;animation:rise var(--d-base) var(--ease) forwards}
+.act:nth-child(1){animation-delay:.32s}.act:nth-child(2){animation-delay:.36s}.act:nth-child(3){animation-delay:.40s}
+.act:hover{border-color:var(--border-strong);background:var(--overlay)}
+.act .g{font-size:15px;color:var(--accent);display:block;margin-bottom:8px}
+.act b{font-weight:500;display:block}
+.act small{color:var(--faint);font-size:11px}
+.sect{font:500 11px/16px var(--font);letter-spacing:.06em;color:var(--faint);margin-bottom:8px}
+.recent{margin-bottom:24px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;
+opacity:0;animation:fade var(--d-fast) var(--ease) forwards;transition:background var(--d-instant) var(--ease)}
+.row:hover{background:var(--raised)}
+.row .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.row b{font-weight:500;min-width:130px}
+.row .p{color:var(--faint);flex:1;font-size:12px}
+.row .t{color:var(--faint);font-size:11px}
+.strip{display:flex;align-items:center;gap:10px;background:var(--raised);border:1px solid var(--border);
+border-radius:var(--r-md);padding:12px 14px;opacity:0;animation:rise var(--d-base) var(--ease) forwards;animation-delay:.52s}
+.strip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.strip .txt{flex:1}.strip .txt b{font-weight:500}.strip .txt span{color:var(--faint)}
+.link{color:var(--accent2);font-size:12px;cursor:pointer}
+.foot{display:flex;justify-content:space-between;margin-top:20px;color:var(--faint);font-size:11px;
+opacity:0;animation:fade var(--d-fast) var(--ease) forwards;animation-delay:.6s}
+.foot .heart{color:var(--removed)}
+
+/* ── shell ── */
+#shell{display:grid;grid-template-rows:38px 1fr 26px}
+.title{display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border)}
+.title svg{width:20px;height:16px}
+.title .nm{font-weight:600;font-size:12.5px}
+.title .proj{color:var(--muted);font-size:12px;padding:3px 8px;border-radius:var(--r-sm);cursor:pointer;
+transition:background var(--d-instant) var(--ease)}
+.title .proj:hover{background:var(--raised)}
+.title .k{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--faint);font-size:11px;
+background:var(--raised);border:1px solid var(--border);border-radius:var(--r-sm);padding:3px 9px;cursor:pointer}
+.title .win{display:flex;gap:2px;margin-left:12px;color:var(--muted)}
+.title .win i{width:28px;text-align:center;font-style:normal;border-radius:4px;cursor:pointer}
+.title .win i:hover{background:var(--raised)}
+.body{display:grid;grid-template-columns:48px 232px 1fr 396px;overflow:hidden}
+.rail{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;
+align-items:center;padding:8px 0;gap:2px;animation:railIn var(--d-slow) var(--ease)}
+.rail .i{width:40px;height:40px;display:grid;place-items:center;font-size:15px;color:var(--muted);opacity:.72;
+border-radius:var(--r-sm);position:relative;cursor:pointer;transition:opacity var(--d-instant) var(--ease),color var(--d-instant) var(--ease)}
+.rail .i:hover,.rail .i.on{opacity:1;color:var(--text)}
+.rail .i.on{color:var(--accent)}
+.rail .i.on::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:2px;background:var(--accent);border-radius:0 2px 2px 0}
+.rail .sp{flex:1}
+.rail .i.hb{color:var(--removed);opacity:.6;font-size:13px}
+.panel{background:var(--surface);border-right:1px solid var(--border);padding:10px 6px;overflow:auto}
+.tree{font-size:12.5px}
+.tree div{padding:4px 10px;border-radius:var(--r-sm);color:var(--muted);cursor:pointer;display:flex;gap:7px;
+transition:background var(--d-instant) var(--ease)}
+.tree div:hover{background:var(--raised)}
+.tree div.sel{background:var(--accent-soft);color:var(--text)}
+.tree .ind{padding-left:24px}
+.center{display:grid;grid-template-rows:34px 1fr;overflow:hidden;background:var(--bg)}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border)}
+.tab{padding:0 14px;display:flex;align-items:center;font-size:12.5px;color:var(--faint);
+border-right:1px solid var(--border);cursor:pointer}
+.tab.on{color:var(--text);background:var(--bg);box-shadow:inset 0 2px 0 var(--accent)}
+.code{padding:14px 0;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:20px}
+.ln{display:flex;padding:0 16px}
+.ln.hl{animation:flash 1.4s var(--ease)}
+.ln i{width:30px;color:var(--cmt);font-style:normal;text-align:right;margin-right:18px;flex:none;user-select:none}
+.kw{color:var(--kw)}.fn{color:var(--fn)}.st2{color:var(--str)}.cm{color:var(--cmt)}.nu{color:var(--num)}
+
+/* ── dock ── */
+.dock{background:var(--surface);border-left:1px solid var(--border);display:grid;
+grid-template-rows:38px 1fr auto auto;overflow:hidden}
+.dhead{display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-bottom:1px solid var(--border)}
+.dhead b{font-weight:600;font-size:12.5px}
+.dhead .ss{color:var(--faint);font-size:11px}
+.dhead .tools{margin-left:auto;display:flex;gap:2px;color:var(--muted)}
+.dhead .tools i{width:26px;height:26px;display:grid;place-items:center;border-radius:var(--r-sm);
+font-style:normal;font-size:13px;cursor:pointer;transition:background var(--d-instant) var(--ease)}
+.dhead .tools i:hover{background:var(--raised);color:var(--text)}
+.log{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:13px}
+.you{background:var(--raised);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;
+animation:pop var(--d-fast) var(--ease);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.who{font:500 11px/16px var(--font);letter-spacing:.04em;color:var(--faint);margin-bottom:3px}
+.rio{animation:fade var(--d-fast) var(--ease)}
+.rio .who{color:var(--accent);margin-bottom:4px}
+.dots{display:flex;gap:4px;padding:4px 0}
+.dots i{width:3px;height:3px;border-radius:50%;background:var(--accent);animation:pulse 1.1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}
+.caret{display:inline-block;width:2px;height:14px;background:var(--accent);vertical-align:-2px;
+margin-left:1px;animation:pulse 1.1s ease-in-out infinite}
+
+/* ── thinking block ── */
+.think{border:1px solid var(--border);border-radius:var(--r-md);background:var(--raised);overflow:hidden;
+animation:rise8 var(--d-base) var(--ease)}
+.think .th{display:flex;align-items:center;gap:8px;padding:8px 11px;cursor:pointer;font-size:12px;
+color:var(--muted);transition:background var(--d-instant) var(--ease)}
+.think .th:hover{background:var(--overlay)}
+.think .th .cv{color:var(--faint);font-size:10px;transition:transform var(--d-fast) var(--ease)}
+.think.open .th .cv{transform:rotate(90deg)}
+.think .th .lb.live{background:linear-gradient(90deg,var(--faint) 20%,var(--accent) 50%,var(--faint) 80%);
+background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+animation:shimmer 1.6s linear infinite}
+.think .th .tk{margin-left:auto;color:var(--faint);font-size:11px;font-family:var(--mono)}
+.think .bd{display:none;padding:0 11px 10px 30px;font-size:12px;line-height:19px;color:var(--muted);
+border-top:1px solid var(--border);padding-top:9px}
+.think.open .bd{display:block;animation:fade var(--d-fast) var(--ease)}
+.think .bd em{color:var(--text);font-style:normal}
+
+/* ── tool cards ── */
+.group{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--raised);
+animation:rise8 var(--d-base) var(--ease);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tool{display:flex;align-items:center;gap:9px;padding:9px 11px;font-size:12.5px;position:relative;
+border-top:1px solid var(--border);cursor:pointer;transition:background var(--d-instant) var(--ease)}
+.tool:first-child{border-top:none}
+.tool:hover{background:var(--overlay)}
+.tool .g{color:var(--muted);width:14px;text-align:center;flex:none}
+.tool .lbl{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool .lbl b{color:var(--text);font-weight:400;font-family:var(--mono);font-size:12px}
+.tool .st{color:var(--faint);font-size:11px;flex:none}
+.tool .ok{color:var(--accent)}
+.tool.run::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--flow);
+animation:sweep 1.2s linear infinite}
+.diff{display:flex;gap:8px;align-items:center;padding:0 11px 10px 34px;font-size:11px}
+.diff .a{color:var(--added);font-family:var(--mono)}
+.diff .r{color:var(--removed);font-family:var(--mono)}
+.diff .rev{margin-left:auto;color:var(--accent2)}
+.gfoot{display:flex;padding:7px 11px;border-top:1px solid var(--border);font-size:11px;
+color:var(--faint);font-family:var(--mono);background:rgba(0,0,0,.14)}
+.gfoot span:last-child{margin-left:auto}
+
+/* ── usage row under every output ── */
+.usage{display:flex;align-items:center;gap:9px;margin-top:6px;font-size:11px;color:var(--faint);
+font-family:var(--mono);animation:fade var(--d-fast) var(--ease)}
+.usage .up{color:var(--muted)}
+.usage .dn{color:var(--accent)}
+.usage .th2{color:var(--accent2)}
+.usage .cost{margin-left:auto}
+
+/* ── approval ── */
+.appr{border:1px solid var(--border);border-left:2px solid var(--approve);background:var(--approve-soft);
+border-radius:var(--r-md);padding:11px 12px;animation:rise12 var(--d-base) var(--spring);position:relative}
+.appr::before{content:'';position:absolute;left:-2px;top:0;bottom:0;width:2px;background:var(--approve);
+transform-origin:top;animation:wipe var(--d-base) var(--ease)}
+.appr .hd{display:flex;align-items:center;gap:7px;color:var(--approve);font-weight:500;font-size:12.5px;margin-bottom:8px}
+.appr .cmd{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.28);border-radius:var(--r-sm);
+padding:7px 9px;color:var(--text);margin-bottom:10px}
+.appr .btns{display:flex;gap:7px}
+.btn{padding:5px 12px;border-radius:var(--r-sm);font-size:12px;font-weight:500;
+border:1px solid var(--border-strong);transition:background var(--d-instant) var(--ease)}
+.btn.pri{background:var(--approve);border-color:var(--approve);color:#1A1206}
+.btn:hover{background:var(--overlay)}
+.btn.pri:hover{filter:brightness(1.1)}
+.sysrow{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:11px;animation:fade var(--d-fast)}
+.sysrow::before,.sysrow::after{content:'';height:1px;background:var(--border);flex:1}
+
+/* ── composer ── */
+.comp{border-top:1px solid var(--border);padding:10px}
+.inp{background:var(--raised);border:1px solid var(--border);border-radius:var(--r-md);padding:9px 11px;
+transition:border-color var(--d-instant) var(--ease)}
+.inp:focus-within{border-color:var(--accent)}
+.inp input{width:100%;background:none;border:none;color:var(--text);font:inherit;outline:none}
+.inp input::placeholder{color:var(--faint)}
+.inp .hints{display:flex;gap:10px;margin-top:7px;color:var(--faint);font-size:11px}
+.inp .hints .sub{margin-left:auto;color:var(--accent)}
+.meta{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11px;color:var(--faint)}
+.msel{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:var(--r-sm);cursor:pointer;
+color:var(--muted);transition:background var(--d-instant) var(--ease)}
+.msel:hover{background:var(--raised);color:var(--text)}
+.msel .th3{color:var(--accent2);font-size:10px}
+.meta .tk{font-family:var(--mono)}
+.meta .stop{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--muted);
+padding:3px 8px;border-radius:var(--r-sm)}
+.meta .stop:hover{background:var(--raised);color:var(--text)}
+
+/* ── credits ── */
+.credits{border-top:1px solid var(--border);padding:9px 12px;background:rgba(0,0,0,.16)}
+.credits .top{display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:6px}
+.credits .top b{font-weight:500;color:var(--text);font-family:var(--mono)}
+.credits .top .lb{color:var(--faint)}
+.credits .top .rg{margin-left:auto;color:var(--faint);font-family:var(--mono)}
+.credits .bar{height:3px;border-radius:2px;background:var(--border);overflow:hidden}
+.credits .bar i{display:block;height:100%;width:0;background:var(--flow);border-radius:2px;
+transition:width var(--d-slow) var(--ease)}
+.credits.low .bar i{background:var(--approve)}
+.credits .add{color:var(--accent2);cursor:pointer}
+
+/* ── model popover ── */
+.pop{position:absolute;bottom:64px;right:12px;width:340px;background:var(--overlay);
+border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:0 16px 48px rgba(0,0,0,.5);
+z-index:40;overflow:hidden;display:none;transform-origin:bottom right}
+.pop.on{display:block;animation:pop var(--d-fast) var(--ease)}
+.pop .ph{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);font-size:11px;color:var(--faint)}
+.pop .ph .rf{margin-left:auto;color:var(--accent2);cursor:pointer}
+.pop .pg{padding:7px 12px 4px;font:500 10px/14px var(--font);letter-spacing:.07em;color:var(--faint)}
+.pop .pm{display:flex;align-items:center;gap:9px;padding:8px 12px;cursor:pointer;
+transition:background var(--d-instant) var(--ease)}
+.pop .pm:hover{background:var(--raised)}
+.pop .pm .ck{width:12px;color:var(--accent);font-size:11px}
+.pop .pm .nmx{flex:1;font-size:12.5px}
+.pop .pm .nmx small{display:block;color:var(--faint);font-size:10.5px;font-family:var(--mono)}
+.pop .pm .bg{font-size:9.5px;padding:2px 5px;border-radius:4px;background:var(--accent-soft);
+color:var(--accent);letter-spacing:.03em}
+.pop .pf{padding:8px 12px;border-top:1px solid var(--border);font-size:10.5px;color:var(--faint)}
+
+.status{display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--surface);
+border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.status .m{color:var(--accent)}
+.status .sp{flex:1}
+.status .hb{color:var(--removed)}
+.status .it{cursor:pointer;padding:2px 6px;border-radius:4px;transition:background var(--d-instant) var(--ease)}
+.status .it:hover{background:var(--raised)}
+.status .tk{font-family:var(--mono)}
+
+/* ── palette picker (prototype-only chrome) ── */
+.pick{position:fixed;bottom:14px;right:14px;z-index:60;display:flex;align-items:center;gap:8px;
+background:var(--overlay);border:1px solid var(--border-strong);border-radius:99px;padding:7px 12px;
+box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pick .lb{font-size:10.5px;color:var(--faint);letter-spacing:.05em}
+.pick .sw{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;
+transition:transform var(--d-instant) var(--ease),border-color var(--d-instant) var(--ease)}
+.pick .sw:hover{transform:scale(1.14)}
+.pick .sw.on{border-color:var(--text)}
+.pick .rp{font-size:10.5px;color:var(--muted);padding:3px 8px;border-radius:99px;border:1px solid var(--border-strong)}
+.pick .rp:hover{color:var(--text);background:var(--raised)}
+</style>
+</head>
+<body>
+<div class="stage">
+
+<!-- ══ SPLASH ══ -->
+<section class="scene on" id="splash">
+	<div class="splashInner">
+		<svg viewBox="0 0 40 32" fill="none">
+			<defs><linearGradient id="g1" x1="4" y1="7" x2="34" y2="25" gradientUnits="userSpaceOnUse">
+				<stop offset="0"/><stop offset="1"/></linearGradient></defs>
+			<g stroke="url(#g1)" stroke-width="3.2" stroke-linecap="round">
+				<path d="M4 7C16 7 20 16 34 16"/><path d="M4 16H34"/><path d="M4 25C16 25 20 16 34 16"/></g>
+		</svg>
+		<div class="wordmark"><b>Rio</b><span>Codes</span></div>
+		<div class="attrib">Made with love by Anirban</div>
+	</div>
+	<div class="splashBar"></div>
+</section>
+
+<!-- ══ HOME ══ -->
+<section class="scene" id="home">
+	<div class="home">
+		<div class="hero">
+			<svg viewBox="0 0 40 32" fill="none">
+				<defs><linearGradient id="g2" x1="4" y1="7" x2="34" y2="25" gradientUnits="userSpaceOnUse">
+					<stop offset="0"/><stop offset="1"/></linearGradient></defs>
+				<g stroke="url(#g2)" stroke-width="3.2" stroke-linecap="round">
+					<path d="M4 7C16 7 20 16 34 16"/><path d="M4 16H34"/><path d="M4 25C16 25 20 16 34 16"/></g>
+			</svg>
+			<h1>Rio<span>Codes</span></h1>
+			<p>Start building something great</p>
+		</div>
+		<div class="actions">
+			<button class="act" onclick="toShell()"><span class="g">⊕</span><b>New project</b><small>Scaffold from a template</small></button>
+			<button class="act" onclick="toShell()"><span class="g">⊞</span><b>Open folder</b><small>Work on existing code</small></button>
+			<button class="act" onclick="toShell()"><span class="g">⑂</span><b>Clone repository</b><small>From a Git remote</small></button>
+		</div>
+		<div class="recent">
+			<div class="sect">RECENT</div>
+			<div class="row" style="animation-delay:.44s" onclick="toShell()"><span class="dot" style="background:#4C9AF5"></span>
+				<b>riocodes</b><span class="p">~/dev/riocodes</span><span class="t">2 hours ago</span></div>
+			<div class="row" style="animation-delay:.468s" onclick="toShell()"><span class="dot" style="background:#F0BE7A"></span>
+				<b>telegram-bot</b><span class="p">~/dev/telegram-bot</span><span class="t">yesterday</span></div>
+			<div class="row" style="animation-delay:.496s" onclick="toShell()"><span class="dot" style="background:#3FB950"></span>
+				<b>portfolio</b><span class="p">~/dev/portfolio</span><span class="t">3 days ago</span></div>
+		</div>
+		<div class="strip"><span class="dot"></span>
+			<span class="txt"><b>Rio is ready</b> <span>· anthropic · claude-sonnet-4-5 · $18.42 credits</span></span>
+			<span class="link">Configure →</span></div>
+		<div class="foot"><span>1.0.0 · Made with <span class="heart">♥</span> by Anirban</span><span class="link">Settings</span></div>
+	</div>
+</section>
+
+<!-- ══ SHELL ══ -->
+<section class="scene" id="shell">
+	<div class="title">
+		<svg viewBox="0 0 40 32" fill="none">
+			<defs><linearGradient id="g3" x1="4" y1="7" x2="34" y2="25" gradientUnits="userSpaceOnUse">
+				<stop offset="0"/><stop offset="1"/></linearGradient></defs>
+			<g stroke="url(#g3)" stroke-width="3.6" stroke-linecap="round">
+				<path d="M4 7C16 7 20 16 34 16"/><path d="M4 16H34"/><path d="M4 25C16 25 20 16 34 16"/></g>
+		</svg>
+		<span class="nm">RioCodes</span><span class="proj">riocodes ▾</span>
+		<span class="k">⌘K &nbsp;Search anything</span>
+		<span class="win"><i>─</i><i>□</i><i>✕</i></span>
+	</div>
+
+	<div class="body">
+		<nav class="rail">
+			<div class="i on" title="Rio"><svg width="20" height="16" viewBox="0 0 24 24" fill="none"
+				stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+				<path d="M3 5.5C11 5.5 14 12 21 12"/><path d="M3 12H21"/><path d="M3 18.5C11 18.5 14 12 21 12"/></svg></div>
+			<div class="i" title="Search">⌕</div><div class="i" title="Source Control">⑂</div>
+			<div class="i" title="Problems">⚠</div><div class="i" title="Run">▶</div>
+			<div class="sp"></div><div class="i" title="Settings">⚙</div>
+			<div class="i hb" title="RioCodes — made with love by Anirban">♥</div>
+		</nav>
+
+		<aside class="panel">
+			<div class="sect" style="padding:4px 10px 8px">EXPLORER</div>
+			<div class="tree">
+				<div>▾ src</div><div class="ind">▾ api</div>
+				<div class="ind" style="padding-left:38px">router.ts</div>
+				<div class="ind sel" style="padding-left:38px">limiter.ts</div>
+				<div class="ind">main.ts</div><div>package.json</div><div>tsconfig.json</div>
+			</div>
+		</aside>
+
+		<main class="center">
+			<div class="tabs"><div class="tab on">limiter.ts</div><div class="tab">router.ts</div></div>
+			<div class="code" id="code">
+				<div class="ln"><i>1</i><span class="cm">// Token bucket rate limiter</span></div>
+				<div class="ln"><i>2</i><span class="kw">export class</span> <span class="fn">Limiter</span> {</div>
+				<div class="ln"><i>3</i>&nbsp;&nbsp;<span class="kw">private</span> tokens = <span class="nu">0</span>;</div>
+				<div class="ln"><i>4</i>&nbsp;&nbsp;<span class="kw">private</span> last = <span class="fn">Date</span>.<span class="fn">now</span>();</div>
+				<div class="ln"><i>5</i></div>
+				<div class="ln"><i>6</i>&nbsp;&nbsp;<span class="fn">constructor</span>(<span class="kw">private</span> rate: <span class="fn">number</span>) {}</div>
+				<div class="ln"><i>7</i></div>
+				<div class="ln"><i>8</i>&nbsp;&nbsp;<span class="fn">take</span>(): <span class="fn">boolean</span> {</div>
+				<div class="ln"><i>9</i>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> now = <span class="fn">Date</span>.<span class="fn">now</span>();</div>
+				<div class="ln"><i>10</i>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">this</span>.tokens += (now - <span class="kw">this</span>.last) * <span class="kw">this</span>.rate;</div>
+				<div class="ln"><i>11</i>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">this</span>.last = now;</div>
+				<div class="ln"><i>12</i>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (<span class="kw">this</span>.tokens &lt; <span class="nu">1</span>) <span class="kw">return false</span>;</div>
+				<div class="ln"><i>13</i>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">this</span>.tokens -= <span class="nu">1</span>;</div>
+				<div class="ln"><i>14</i>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return true</span>;</div>
+				<div class="ln"><i>15</i>&nbsp;&nbsp;}</div><div class="ln"><i>16</i>}</div>
+			</div>
+		</main>
+
+		<aside class="dock" style="position:relative">
+			<div class="dhead"><b>Rio</b><span class="ss">· session 1</span>
+				<span class="tools"><i title="New session">⊕</i><i title="Select model" onclick="togglePop()">◈</i><i title="More">⋯</i></span></div>
+
+			<div class="log" id="log"></div>
+
+			<!-- model popover -->
+			<div class="pop" id="pop">
+				<div class="ph">Models available to your key<span class="rf" onclick="event.stopPropagation()">↻ Refresh</span></div>
+				<div class="pg">ANTHROPIC</div>
+				<div class="pm" onclick="pickModel('claude-sonnet-4-5',1)"><span class="ck">✓</span>
+					<span class="nmx">claude-sonnet-4-5<small>200k ctx · $3 / $15 per Mtok</small></span><span class="bg">THINKING</span></div>
+				<div class="pm" onclick="pickModel('claude-opus-4-1',1)"><span class="ck"></span>
+					<span class="nmx">claude-opus-4-1<small>200k ctx · $15 / $75 per Mtok</small></span><span class="bg">THINKING</span></div>
+				<div class="pm" onclick="pickModel('claude-haiku-4',0)"><span class="ck"></span>
+					<span class="nmx">claude-haiku-4<small>200k ctx · $0.80 / $4 per Mtok</small></span></div>
+				<div class="pg">VIA OPENROUTER</div>
+				<div class="pm" onclick="pickModel('gpt-5-codex',1)"><span class="ck"></span>
+					<span class="nmx">gpt-5-codex<small>400k ctx · $1.25 / $10 per Mtok</small></span><span class="bg">THINKING</span></div>
+				<div class="pm" onclick="pickModel('deepseek-v3',0)"><span class="ck"></span>
+					<span class="nmx">deepseek-v3<small>128k ctx · $0.27 / $1.10 per Mtok</small></span></div>
+				<div class="pg">LOCAL · OLLAMA</div>
+				<div class="pm" onclick="pickModel('qwen3-coder:30b',0)"><span class="ck"></span>
+					<span class="nmx">qwen3-coder:30b<small>32k ctx · free, on-device</small></span></div>
+				<div class="pf">Fetched live from your provider. Rio never ships a hardcoded model list.</div>
+			</div>
+
+			<div class="comp">
+				<div class="inp"><input placeholder="Ask Rio…" id="ask">
+					<div class="hints"><span>@file</span><span>#symbol</span><span class="sub">◈ ⏎</span></div></div>
+				<div class="meta">
+					<span class="msel" onclick="togglePop()">◈ <span id="mname">claude-sonnet-4-5</span>
+						<span class="th3" id="mthink">· thinking</span> ▾</span>
+					<span class="tk" id="tok">↑ 0 ↓ 0</span>
+					<span class="stop">■ Stop</span>
+				</div>
+			</div>
+
+			<div class="credits" id="cred">
+				<div class="top"><span class="lb">Credits</span><b id="cnum">$18.42</b>
+					<span class="lb">of $25.00</span><span class="rg"><span id="cpct">26</span>% used ·
+					<span class="add">Top up</span></span></div>
+				<div class="bar"><i id="cbar"></i></div>
+			</div>
+		</aside>
+	</div>
+
+	<div class="status">
+		<span class="it">⑂ main</span><span class="it">✓ 0 &nbsp; ⚠ 2</span>
+		<span class="it m">◈ <span id="mname2">sonnet-4-5</span></span>
+		<span class="it tk" id="tok2">↑ 0 ↓ 0 · 0%</span>
+		<span class="it">$<span id="cnum2">18.42</span></span>
+		<span class="sp"></span>
+		<span class="it">UTF-8</span><span class="it">TypeScript</span>
+		<span class="it"><span class="hb">♥</span> Anirban</span>
+	</div>
+</section>
+</div>
+
+<!-- palette picker -->
+<div class="pick">
+	<span class="lb">PALETTE</span>
+	<span class="sw on" data-t="river"    style="background:linear-gradient(135deg,#2ED3BE,#4C9AF5)" title="A · River"></span>
+	<span class="sw"    data-t="ember"    style="background:linear-gradient(135deg,#FF8B4C,#FFC24B)" title="B · Ember"></span>
+	<span class="sw"    data-t="graphite" style="background:linear-gradient(135deg,#C6F24E,#7DE0A0)" title="C · Graphite"></span>
+	<span class="sw"    data-t="indigo"   style="background:linear-gradient(135deg,#8A9BFF,#C08AFF)" title="D · Indigo"></span>
+	<span class="sw"    data-t="gold"     style="background:linear-gradient(135deg,#E3B341,#D98F4A)" title="E · Gold"></span>
+	<button class="rp" onclick="restart()">↻ Replay</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const scenes={splash:$('#splash'),home:$('#home'),shell:$('#shell')};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers=[];
+const at=(ms,fn)=>{const t=setTimeout(fn,RM?Math.min(ms,120):ms);timers.push(t);return t};
+const show=k=>{for(const n in scenes)scenes[n].classList.toggle('on',n===k)};
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
+const add=n=>{const l=$('#log');l.appendChild(n);l.scrollTop=l.scrollHeight;return n};
+
+/* palette switching */
+document.querySelectorAll('.pick .sw').forEach(s=>s.onclick=()=>{
+	document.documentElement.dataset.theme=s.dataset.t;
+	document.querySelectorAll('.pick .sw').forEach(x=>x.classList.toggle('on',x===s));
+});
+
+/* model selector */
+let thinkOn=true;
+function togglePop(){$('#pop').classList.toggle('on')}
+function pickModel(name,think){
+	$('#mname').textContent=name;$('#mname2').textContent=name.split('/').pop();
+	thinkOn=!!think;$('#mthink').style.display=think?'':'none';
+	document.querySelectorAll('#pop .pm').forEach(m=>{
+		m.querySelector('.ck').textContent=m.querySelector('.nmx').firstChild.textContent.trim()===name?'✓':''});
+	$('#pop').classList.remove('on');
+}
+document.addEventListener('click',e=>{
+	if(!e.target.closest('#pop')&&!e.target.closest('.msel')&&!e.target.closest('.tools'))$('#pop').classList.remove('on')});
+
+/* running totals */
+let IN=0,OUT=0,THINK=0,SPENT=6.58;
+const fmt=n=>n>=1000?(n/1000).toFixed(1)+'k':n;
+function bump(i,o,t){
+	IN+=i;OUT+=o;THINK+=t||0;
+	SPENT+=(i*3+o*15)/1e6*1000;
+	$('#tok').textContent=`↑ ${fmt(IN)} ↓ ${fmt(OUT)}`;
+	const pct=Math.min(Math.round((IN+OUT)/200000*100),100);
+	$('#tok2').textContent=`↑ ${fmt(IN)} ↓ ${fmt(OUT)} · ${pct}%`;
+	const left=(25-SPENT);
+	$('#cnum').textContent='$'+left.toFixed(2);
+	$('#cnum2').textContent=left.toFixed(2);
+	const used=Math.round(SPENT/25*100);
+	$('#cpct').textContent=used;$('#cbar').style.width=used+'%';
+	$('#cred').classList.toggle('low',left<5);
+}
+function usageRow(i,o,t,secs){
+	return el(`<div class="usage"><span class="up">↑ ${fmt(i)}</span><span class="dn">↓ ${fmt(o)}</span>
+		${t?`<span class="th2">◈ ${fmt(t)} thinking</span>`:''}
+		<span>· ${secs}s</span><span class="cost">$${((i*3+o*15)/1e6*1000).toFixed(4)}</span></div>`);
+}
+
+function roll(node,to,dur=220){
+	if(RM){node.textContent=to;return}
+	const t0=performance.now();
+	const step=n=>{const p=Math.min((n-t0)/dur,1);node.textContent=Math.round(p*to);
+		if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+function stream(node,text,done){
+	if(RM){node.innerHTML=text;done&&done();return}
+	const w=text.split(' ');let i=0;
+	const tick=()=>{const c=w.slice(i,i+=3).join(' ');
+		node.dataset.t=(node.dataset.t||'')+(node.dataset.t?' ':'')+c;
+		node.innerHTML=node.dataset.t+'<span class="caret"></span>';
+		$('#log').scrollTop=$('#log').scrollHeight;
+		if(i<w.length)at(56,tick);else{node.innerHTML=node.dataset.t;done&&done()}};
+	tick();
+}
+
+at(1450,()=>show('home'));
+function toShell(){show('shell');$('#log').innerHTML='';bump(0,0,0);at(420,runDemo)}
+
+function runDemo(){
+	add(el(`<div class="you"><div class="who">YOU</div>Add rate limiting to the API</div>`));
+	bump(1240,0,0);
+
+	/* ── thinking block: streams live, then collapses ── */
+	const tb=add(el(`<div class="think open">
+		<div class="th"><span class="cv">▶</span><span class="lb live">Thinking</span><span class="tk"></span></div>
+		<div class="bd"></div></div>`));
+	tb.querySelector('.th').onclick=()=>tb.classList.toggle('open');
+
+	at(500,()=>stream(tb.querySelector('.bd'),
+		"The router has no limiter today. Two options: middleware per route, or a shared bucket in the app factory. Per-route means duplicated config in six places, so a shared instance is cleaner. <em>Checking whether limiter.ts already exists</em> before writing a new file — if it does I should extend it rather than overwrite. Redis would be needed for multi-worker, but the app runs single-process, so in-memory is correct here.",
+		()=>{
+			bump(0,0,842);
+			tb.classList.remove('open');
+			tb.querySelector('.lb').classList.remove('live');
+			tb.querySelector('.lb').textContent='Thought for 3.4s';
+			tb.querySelector('.tk').textContent='842 tok';
+
+			const rio=add(el(`<div class="rio"><div class="who">RIO</div><p></p></div>`));
+			stream(rio.querySelector('p'),
+				"A shared token bucket in <code class='mono'>src/api/limiter.ts</code>, wired once into the router. In-memory is fine — the app is single-process.",
+				()=>{
+					rio.appendChild(usageRow(1240,148,842,4.1));
+					bump(0,148,0);
+					toolPhase();
+				});
+		}));
+}
+
+function toolPhase(){
+	const g=add(el(`<div class="group">
+		<div class="tool run"><span class="g">⌕</span><span class="lbl">Searching <b>rate|throttle|limit</b></span><span class="st">…</span></div></div>`));
+
+	at(850,()=>{
+		const t=g.children[0];t.classList.remove('run');
+		t.querySelector('.st').innerHTML='<span class="ok">✓</span> 12 hits';
+		g.appendChild(el(`<div class="tool run"><span class="g">▤</span><span class="lbl">Reading <b>src/api/router.ts</b></span><span class="st">…</span></div>`));
+		bump(320,0,0);
+
+		at(680,()=>{
+			const r=g.children[1];r.classList.remove('run');
+			r.querySelector('.st').innerHTML='<span class="ok">✓</span> 84 lines';
+			g.appendChild(el(`<div class="tool run"><span class="g">✎</span><span class="lbl">Editing <b>src/api/limiter.ts</b></span><span class="st">…</span></div>`));
+			bump(1890,0,0);
+
+			at(980,()=>{
+				const e=g.children[2];e.classList.remove('run');
+				e.querySelector('.st').innerHTML='<span class="ok">✓</span>';
+				g.appendChild(el(`<div class="diff"><span class="a">+<span id="cA">0</span></span>
+					<span class="r">−<span id="cR">0</span></span><span class="rev">Review →</span></div>`));
+				g.appendChild(el(`<div class="gfoot"><span>3 tool calls</span><span>+2.4k tokens · $0.0072</span></div>`));
+				roll($('#cA'),48);roll($('#cR'),2);
+				bump(0,612,0);
+				at(120,()=>[...document.querySelectorAll('#code .ln')].slice(7,14).forEach(l=>l.classList.add('hl')));
+
+				at(800,()=>{
+					const a=add(el(`<div class="appr">
+						<div class="hd">⚠ Needs your approval</div>
+						<div class="cmd">npm install rate-limiter-flexible</div>
+						<div class="btns"><button class="btn pri">Run</button>
+						<button class="btn">Always allow</button><button class="btn">Skip</button></div></div>`));
+					a.querySelectorAll('.btn').forEach((b,i)=>b.onclick=()=>resolve(a,i));
+					a.querySelector('.btn.pri').focus();
+				});
+			});
+		});
+	});
+}
+
+function resolve(card,choice){
+	const skipped=choice===2;
+	card.outerHTML=`<div class="group"><div class="tool"><span class="g">${skipped?'⊘':'▶'}</span>
+		<span class="lbl">${skipped?'Skipped':'Ran'} <b>npm install rate-limiter-flexible</b></span>
+		<span class="st">${skipped?'':'<span class="ok">✓</span> 3.1s'}</span></div></div>`;
+
+	const r=add(el('<div class="rio"><div class="who">RIO</div><p></p></div>'));
+	stream(r.querySelector('p'), skipped
+		? "Skipped. <code class='mono'>limiter.ts</code> only uses the in-house bucket, so nothing is missing — the router change still stands."
+		: "Done. Rate limiting is live on all <code class='mono'>/api</code> routes at 100 req/min per IP.",
+		()=>{r.appendChild(usageRow(4210,96,0,1.8));bump(4210,96,0)});
+
+	at(1000,()=>add(el('<div class="sysrow">3 files changed this session · Revert</div>')));
+}
+
+function restart(){
+	timers.forEach(clearTimeout);timers=[];
+	$('#log').innerHTML='';$('#pop').classList.remove('on');
+	document.querySelectorAll('#code .ln').forEach(l=>l.classList.remove('hl'));
+	IN=OUT=THINK=0;SPENT=6.58;bump(0,0,0);
+	show('splash');
+	const s=$('#splash');s.style.display='none';void s.offsetWidth;s.style.display='';
+	at(1450,()=>show('home'));
+}
+
+$('#ask').addEventListener('keydown',e=>{
+	if(e.key==='Enter'&&e.target.value.trim()){
+		e.target.value='';$('#log').innerHTML='';timers.forEach(clearTimeout);timers=[];runDemo()}});
+
+bump(0,0,0);
+</script>
+</body>
+</html>
